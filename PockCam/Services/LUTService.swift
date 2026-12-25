@@ -22,9 +22,10 @@ final class CubeLUT {
             width: dimension,
             height: dimension,
             depth: dimension,
-            usage: .shaderRead
+            mipmapped: false
         )
-        desc.storageMode = .private
+        desc.usage = .shaderRead
+        desc.storageMode = .shared
         guard let tex = device.makeTexture(descriptor: desc) else { return nil }
         uint8Data.withUnsafeBytes { raw in
             guard let ptr = raw.baseAddress else { return }

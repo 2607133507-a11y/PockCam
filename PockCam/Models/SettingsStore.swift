@@ -120,11 +120,11 @@ final class SettingsStore: ObservableObject {
         if let data = try? JSONEncoder().encode(config) {
             UserDefaults.standard.set(data, forKey: key)
         }
-        UIScreen.main.isIdleTimerDisabled = config.keepScreenAwake
+        UIApplication.shared.isIdleTimerDisabled = config.keepScreenAwake
     }
 
     func prepareForLaunch() {
-        UIScreen.main.isIdleTimerDisabled = config.keepScreenAwake
+        UIApplication.shared.isIdleTimerDisabled = config.keepScreenAwake
         if !config.preserveSettings {
             var c = config
             c.zoomFactor = 1.0

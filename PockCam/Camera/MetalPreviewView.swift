@@ -168,9 +168,8 @@ final class PreviewRenderer: NSObject, MTKViewDelegate {
 
     weak var previewView: MTKView?
 
-    init?() {
-        guard let device = MTLCreateSystemDefaultDevice(),
-              let queue = device.makeCommandQueue() else { return nil }
+    init?(metalDevice device: MTLDevice) {
+        guard let queue = device.makeCommandQueue() else { return nil }
         self.device = device
         self.queue = queue
 
@@ -320,7 +319,8 @@ struct MetalPreviewView: UIViewRepresentable {
     var params: PreviewParams
 
     func makeCoordinator() -> PreviewRenderer? {
-        PreviewRenderer()
+        guard let device = MTLCreateSystemDefaultDevice() else { return nil }
+        return PreviewRenderer(metalDevice: device)
     }
 
     func makeUIView(context: Context) -> MTKView {

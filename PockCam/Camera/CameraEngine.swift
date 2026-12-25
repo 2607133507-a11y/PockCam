@@ -601,7 +601,7 @@ final class CameraEngine: NSObject, ObservableObject {
         } catch {}
     }
 
-    static func whiteBalanceGains(forKelvin kelvin: CGFloat, maxGain: Float) -> AVCaptureWhiteBalanceGains {
+    static func whiteBalanceGains(forKelvin kelvin: CGFloat, maxGain: Float) -> AVCaptureDevice.WhiteBalanceGains {
         // Tanner Helland approximation of blackbody color (for a 100 brightness scale)
         let t = kelvin / 100.0
         var r: Double, g: Double, b: Double
@@ -626,7 +626,7 @@ final class CameraEngine: NSObject, ObservableObject {
         let targetMax = max(1.0, min(Float(maxGain) * 0.98, 4.0))
         let norm = targetMax / max(scale, 0.0001)
         gr *= norm; gg *= norm; gb *= norm
-        return AVCaptureWhiteBalanceGains(redGain: gr, greenGain: gg, blueGain: gb)
+        return AVCaptureDevice.WhiteBalanceGains(redGain: gr, greenGain: gg, blueGain: gb)
     }
 
     private func publishDeviceCapabilities() {

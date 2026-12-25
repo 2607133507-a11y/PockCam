@@ -284,7 +284,7 @@ struct MainCameraView: View {
 
     // MARK: - Landscape layout
     private func landscapeBody(geo: GeometryProxy) -> some View {
-        let sideInset = max(18, geo.safeAreaInsets.left + 6)
+        let sideInset = max(18, geo.safeAreaInsets.leading + 6)
         return VStack(spacing: 4) {
             HStack(alignment: .center, spacing: 10) {
                 // Left rail: sliders & A/M + square zoom & chrome ball
