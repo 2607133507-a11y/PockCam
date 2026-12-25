@@ -7,13 +7,13 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: build-ipa
-  cancel-in-progress: true
-
 jobs:
   build:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -31,57 +31,19 @@ jobs:
       - name: Build unsigned IPA
         run: bash Scripts/build_unsigned_ipa.sh
 
-      - name: Upload build log on failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp build/xcodebuild.log xcodebuild-failure.log 2>/dev/null || echo "No build log produced" > xcodebuild-failure.log
-          gh release delete build-log --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
-          gh release create build-log xcodebuild-failure.log --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PockCam 编译日志" --notes "最近一次失败的编译日志" || true
+      - name: Upload build log always
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log-${{ matrix.runner }}
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 2
 
-      - name: Publish latest IPA release
+      - name: Upload IPA artifact
         if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest PockCam.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PockCam 最新构建" --notes "原生玩具胶片相机 · 未签名真机 IPA（使用 SideStore / iloader 安装）" --latest
-
-      - name: Update SideStore source.json
-        if: success()
-        run: |
-          python3 - <<'PY'
-          import json, os
-          repo = os.environ["GITHUB_REPOSITORY"]
-          ipa_url = f"https://github.com/{repo}/releases/download/latest/PockCam.ipa"
-          raw_icon = f"https://raw.githubusercontent.com/{repo}/main/PockCam/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
-          source = {
-            "name": "PockCam Source",
-            "identifier": "com.pockcam.lx2601.source",
-            "subtitle": "PockCam latest build",
-            "apps": [
-              {
-                "name": "PockCam",
-                "bundleIdentifier": "com.pockcam.lx2601",
-                "developerName": "PockCam Studio",
-                "subtitle": "Toy film camera",
-                "localizedDescription": "Native manual toy camera with 3D skins, LUTs and Photo Lab.",
-                "iconURL": raw_icon,
-                "tintColor": "#63D6C5",
-                "category": "photoVideo",
-                "version": "1.0.0",
-                "versionDate": "2026-12-25",
-                "downloadURL": ipa_url,
-                "size": os.path.getsize("PockCam.ipa")
-              }
-            ]
-          }
-          with open("source.json", "w", encoding="utf-8") as f:
-              json.dump(source, f, ensure_ascii=False, indent=2)
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add source.json
-          git diff --cached --quiet || git commit -m "Update SideStore source.json [skip ci]"
-          git push origin HEAD:main
+        uses: actions/upload-artifact@v4
+        with:
+          name: PockCam-IPA-${{ matrix.runner }}
+          path: PockCam.ipa
+          retention-days: 2
