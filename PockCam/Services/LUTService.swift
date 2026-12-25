@@ -17,13 +17,13 @@ final class CubeLUT {
 
     func metalTexture(device: MTLDevice) -> MTLTexture? {
         if let t = mtlTexture { return t }
-        let desc = MTLTextureDescriptor.texture3DDescriptor(
-            pixelFormat: .rgba8Unorm,
-            width: dimension,
-            height: dimension,
-            depth: dimension,
-            mipmapped: false
-        )
+        let desc = MTLTextureDescriptor()
+        desc.textureType = .type3D
+        desc.pixelFormat = .rgba8Unorm
+        desc.width = dimension
+        desc.height = dimension
+        desc.depth = dimension
+        desc.mipmapLevelCount = 1
         desc.usage = .shaderRead
         desc.storageMode = .shared
         guard let tex = device.makeTexture(descriptor: desc) else { return nil }
